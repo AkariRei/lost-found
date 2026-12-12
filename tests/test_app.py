@@ -246,3 +246,78 @@ def test_concurrent_acceptance_keeps_one_winner(client):
     claims = client.get(f"/api/items/{item_id}/claims", headers=author).json()
     assert sorted(entry["status"] for entry in claims) == ["accepted", "rejected"]
     assert client.get(f"/api/items/{item_id}").json()["status"] == "returned"
+
+
+def moderator(client, test_engine):
+    headers = account(client, "moderator")
+    with Session(test_engine) as db:
+        user = db.scalar(select(User).where(User.email == "moderator@example.edu"))
+        user.role = "admin"
+        db.commit()
+    assert client.get("/api/auth/me", headers=headers).json()["role"] == "admin"
+    return headers
+
+
+def report(client, item_id, headers):
+    return client.post(f"/api/items/{item_id}/reports", headers=headers, json={
+        "reason": "spam", "details": "Unrelated promotional listing.",
+    })
+
+
+def test_moderation_endpoints_require_database_admin_role(client, test_engine):
+    student = account(client, "student")
+    assert client.get("/api/admin/reports").status_code == 401
+    assert client.get("/api/admin/activity", headers=student).status_code == 403
+    assert client.patch("/api/admin/reports/1", headers=student, json={"decision": "hide"}).status_code == 403
+    assert client.get("/api/auth/me", headers=student).json()["role"] == "student"
+    assert client.post("/api/auth/register", json={
+        "name": "Fake moderator", "email": "fake@example.edu", "password": password, "role": "admin",
+    }).status_code == 422
+    admin = moderator(client, test_engine)
+    assert client.get("/api/admin/reports", headers=admin).json() == []
+
+
+def test_hiding_reported_listing_closes_reports_and_removes_public_access(client, test_engine):
+    owner = account(client)
+    student = account(client, "student")
+    another = account(client, "another")
+    admin = moderator(client, test_engine)
+    item_id = create_item(client, owner)["id"]
+    claim_id = claim(client, item_id, student).json()["id"]
+    assert report(client, item_id, {}).status_code == 401
+    first = report(client, item_id, student)
+    assert first.status_code == 201
+    assert report(client, item_id, another).status_code == 201
+    assert report(client, item_id, student).status_code == 409
+    report_id = first.json()["id"]
+    queue = client.get("/api/admin/reports?status=pending", headers=admin).json()
+    assert len(queue) == 2 and queue[0]["item_title"] == item_data()["title"]
+    action = client.patch(f"/api/admin/reports/{report_id}", headers=admin, json={"decision": "hide"})
+    assert action.status_code == 200 and action.json()["status"] == "hidden"
+    assert client.get("/api/items?status=open").json()["total"] == 0
+    assert client.get(f"/api/items/{item_id}").status_code == 404
+    assert claim(client, item_id, another).status_code == 404
+    assert decision(client, item_id, claim_id, owner).status_code == 404
+    history = client.get("/api/admin/reports?status=hidden", headers=admin).json()
+    assert len(history) == 2 and all(entry["reviewed_by"] and entry["reviewed_at"] for entry in history)
+    activity = client.get("/api/admin/activity", headers=admin).json()
+    assert activity == {"users": 4, "recent_items": 1, "pending_reports": 0, "hidden_items": 1}
+    assert client.patch(f"/api/admin/reports/{report_id}", headers=admin, json={"decision": "hide"}).status_code == 409
+
+
+def test_dismissing_report_keeps_listing_visible_and_deleted_listing_keeps_history(client, test_engine):
+    owner = account(client)
+    student = account(client, "student")
+    admin = moderator(client, test_engine)
+    item_id = create_item(client, owner)["id"]
+    report_id = report(client, item_id, student).json()["id"]
+    result = client.patch(f"/api/admin/reports/{report_id}", headers=admin, json={"decision": "dismiss"})
+    assert result.status_code == 200 and result.json()["status"] == "dismissed"
+    assert client.get(f"/api/items/{item_id}").status_code == 200
+
+    pending_id = report(client, item_id, student).json()["id"]
+    assert client.delete(f"/api/items/{item_id}", headers=owner).status_code == 204
+    pending = client.get("/api/admin/reports?status=pending", headers=admin).json()
+    assert pending[0]["id"] == pending_id and pending[0]["item_id"] is None
+    assert client.patch(f"/api/admin/reports/{pending_id}", headers=admin, json={"decision": "hide"}).status_code == 409
+    assert client.patch(f"/api/admin/reports/{pending_id}", headers=admin, json={"decision": "dismiss"}).status_code == 200

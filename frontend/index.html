@@ -27,6 +27,7 @@
         <a href="#home" data-view="home" aria-current="page" data-i18n="homeNav">Басты бет</a>
         <a href="#announcements" data-view="catalog" data-i18n="catalog">Хабарландырулар</a>
         <a href="#account" data-view="account" data-i18n="account">Жеке кабинет</a>
+        <a href="#moderation" id="moderation-link" data-view="moderation" data-i18n="moderation" hidden>Модерация</a>
         <a href="#help" data-view="help" data-i18n="faqNav">Сұрақтар</a>
       </nav>
       <div class="header-actions">
@@ -133,6 +134,38 @@
       </div>
     </section>
 
+    <section id="moderation" class="moderation-page" aria-labelledby="moderation-title" hidden>
+      <h1 id="moderation-title" class="page-title" data-i18n="moderation">Модерация</h1>
+      <p id="moderation-loading" class="state-box" role="status" data-i18n="loading" hidden>Жүктелуде…</p>
+      <div id="moderation-locked" class="account-card" hidden>
+        <p id="moderation-access-message"></p>
+        <button type="button" id="moderation-sign-in" class="button button-forest" data-i18n="signIn">Кіру</button>
+      </div>
+      <div id="moderation-content" hidden>
+        <section aria-labelledby="moderation-activity-title">
+          <h2 id="moderation-activity-title" data-i18n="moderationActivity">Сайт белсенділігі</h2>
+          <dl id="moderation-stats" class="moderation-stats"></dl>
+        </section>
+        <section class="moderation-queue" aria-labelledby="moderation-queue-title">
+          <div class="section-heading">
+            <h2 id="moderation-queue-title" data-i18n="moderationQueue">Шағымдар</h2>
+            <label class="select-control moderation-filter">
+              <span class="sr-only" data-i18n="reportState">Шағым күйі</span>
+              <select id="moderation-filter">
+                <option value="pending" data-i18n="pending">Қаралуда</option>
+                <option value="dismissed" data-i18n="reportDismissed">Жабылды</option>
+                <option value="hidden" data-i18n="reportHidden">Жасырылды</option>
+                <option value="" data-i18n="all">Барлығы</option>
+              </select>
+              <span data-icon="chevron"></span>
+            </label>
+          </div>
+          <div id="moderation-status" class="state-box" role="status" hidden></div>
+          <div id="moderation-reports" class="moderation-reports" aria-busy="true"></div>
+        </section>
+      </div>
+    </section>
+
     <section id="help" class="help" aria-labelledby="help-title" hidden>
       <div>
         <h2 id="help-title" data-i18n="faq">Жиі қойылатын сұрақтар</h2>
@@ -181,6 +214,26 @@
   <dialog id="detail-dialog" class="wide-dialog" aria-labelledby="detail-title">
     <div class="modal-head"><h2 id="detail-title">Зат туралы</h2><button class="icon-button" type="button" data-close aria-label="Жабу" data-i18n-aria="close"><span data-icon="close"></span></button></div>
     <div id="detail-content" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <div class="modal-head"><h2 id="report-title" data-i18n="reportListing">Хабарландыруға шағымдану</h2><button class="icon-button" type="button" data-close aria-label="Жабу" data-i18n-aria="close"><span data-icon="close"></span></button></div>
+    <p id="report-item-title" class="modal-hint"></p>
+    <form id="report-form">
+      <label><span data-i18n="reportReason">Шағым себебі</span><select name="reason" required>
+        <option value="" data-i18n="chooseReportReason">Себебін таңдаңыз</option>
+        <option value="spam" data-i18n="reportReason.spam">Спам</option>
+        <option value="inappropriate" data-i18n="reportReason.inappropriate">Орынсыз мазмұн</option>
+        <option value="personal_data" data-i18n="reportReason.personal_data">Жеке дерек жарияланған</option>
+        <option value="other" data-i18n="reportReason.other">Басқа себеп</option>
+      </select></label>
+      <label><span data-i18n="reportDetails">Түсініктеме (міндетті емес)</span><textarea name="details" rows="3" maxlength="1000"></textarea></label>
+      <p id="report-error" class="form-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="button button-neutral" type="button" data-close data-i18n="cancel">Бас тарту</button>
+        <button id="report-submit" type="submit" class="button button-forest" data-i18n="sendReport">Шағым жіберу</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="delete-dialog" aria-labelledby="delete-title">

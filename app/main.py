@@ -9,7 +9,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.database import DB
 from app.errors import ApiError
-from app.routers import auth, claims, dropoffs, items
+from app.routers import auth, claims, dropoffs, items, reports
 
 frontend = Path(__file__).resolve().parents[1] / "frontend"
 app = FastAPI(title="Campus Lost & Found", version="1.0.0")
@@ -18,6 +18,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(items.router, prefix="/api")
 app.include_router(claims.router, prefix="/api")
 app.include_router(dropoffs.router, prefix="/api")
+app.include_router(reports.router, prefix="/api")
 app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="assets")
 
 

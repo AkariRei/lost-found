@@ -49,7 +49,7 @@ def client(test_engine):
             yield session
 
     with test_engine.begin() as connection:
-        connection.execute(text("TRUNCATE claims, items, users, dropoff_points RESTART IDENTITY"))
+        connection.execute(text("TRUNCATE reports, claims, items, users, dropoff_points RESTART IDENTITY"))
     app.dependency_overrides[get_db] = isolated_session
     try:
         with TestClient(app) as test_client:

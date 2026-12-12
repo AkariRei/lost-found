@@ -48,7 +48,7 @@ def sent(db: Session, user: User) -> list[SentClaim]:
     rows = db.execute(
         select(Claim, Item.title, Item.status)
         .join(Item, Item.id == Claim.item_id)
-        .where(Claim.requester_id == user.id)
+        .where(Claim.requester_id == user.id, Item.hidden_at.is_(None))
         .order_by(Claim.created_at.desc(), Claim.id.desc())
     )
     return [

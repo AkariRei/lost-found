@@ -4,6 +4,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 from app.domain import Category, ClaimDecision, ClaimStatus, ItemKind, ItemStatus, Location
+from app.domain import ReportDecision, ReportReason, ReportStatus, UserRole
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=100)]
@@ -31,6 +32,41 @@ class PublicUser(BaseModel):
     id: int
     name: str
     email: EmailStr
+    role: UserRole
+
+
+class ReportInput(Input):
+    reason: ReportReason
+    details: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+
+
+class ReportReview(Input):
+    decision: ReportDecision
+
+
+class ReportView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: ReportStatus
+
+
+class ModerationReport(ReportView):
+    item_id: int | None
+    item_title: str | None
+    item_description: str | None
+    reason: ReportReason
+    details: str | None
+    created_at: datetime
+    reviewed_at: datetime | None
+    reviewed_by: int | None
+
+
+class ModerationActivity(BaseModel):
+    users: int
+    recent_items: int
+    pending_reports: int
+    hidden_items: int
 
 
 class Token(BaseModel):

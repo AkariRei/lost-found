@@ -6,8 +6,11 @@ from sqlalchemy.engine import make_url
 
 
 def postgres_url(value: str) -> str:
-    if make_url(value).drivername != "postgresql+psycopg":
-        raise ValueError("Use a postgresql+psycopg:// database URL")
+    url = make_url(value)
+    if url.drivername == "postgresql":
+        return url.set(drivername="postgresql+psycopg").render_as_string(hide_password=False)
+    if url.drivername != "postgresql+psycopg":
+        raise ValueError("Use a PostgreSQL database URL (postgresql:// or postgresql+psycopg://)")
     return value
 
 

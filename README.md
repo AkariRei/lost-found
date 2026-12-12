@@ -273,6 +273,12 @@ Linux/macOS:
 | Swagger API Documentation | http://127.0.0.1:8000/docs |
 | Health Check | http://127.0.0.1:8000/api/health |
 
+## Deploying to Render
+
+[Open this repository as a Render Blueprint](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FAkariRei%2Flost-found). The Blueprint provisions the FastAPI web service and a private PostgreSQL instance. The web service applies Alembic migrations at startup. Render shows the public HTTPS URL in the Dashboard. The `/api/health` endpoint checks database connectivity.
+
+In the Render service's **Environment** tab, find `CAMPUS_ADMIN_EMAIL` and the automatically generated `CAMPUS_ADMIN_PASSWORD` to sign in as the administrator. Free Render PostgreSQL instances expire after 30 days. [Render free plan](https://render.com/docs/free)
+
 ## Database Design
 
 The application uses PostgreSQL with four relational database tables.

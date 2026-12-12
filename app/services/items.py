@@ -8,7 +8,7 @@ from app.schemas import ItemInput
 
 
 def get(db: Session, item_id: int, *, lock: bool = False, with_dropoff: bool = False) -> Item:
-    query = select(Item).where(Item.id == item_id)
+    query = select(Item).where(Item.id == item_id, Item.hidden_at.is_(None))
     if with_dropoff:
         query = query.options(joinedload(Item.dropoff_point))
     if lock:
@@ -36,7 +36,8 @@ def catalog(
     skip: int,
     limit: int,
 ) -> tuple[list[Item], int]:
-    filters = [
+    filters = [Item.hidden_at.is_(None)]
+    filters.extend(
         column == value
         for column, value in (
             (Item.kind, kind),
@@ -46,7 +47,7 @@ def catalog(
             (Item.author_id, author_id),
         )
         if value is not None
-    ]
+    )
     if search and search.strip():
         search = search.strip()
         filters.append(or_(

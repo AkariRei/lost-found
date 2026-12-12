@@ -22,6 +22,7 @@ const labels = {
   name: "name", email: "email", password: "password", title: "title",
   category: "category", event_date: "eventDate", location: "location",
   description: "description", message: "message", kind: "type",
+  reason: "reportReason", details: "reportDetails",
 };
 
 export function validationMessage(type, limit) {

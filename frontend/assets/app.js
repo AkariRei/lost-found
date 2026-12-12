@@ -1,5 +1,6 @@
 import {api, getToken, setToken, validationMessage} from "./api.js";
 import {countLabel, faqEntries, language, localized, readPreference, savePreference, setLanguage, t, translatePage} from "./i18n.js";
+import {clearModeration, loadModeration} from "./moderation.js";
 import {button, card, categories, claimBadge, icon, locations, metadata, node, options, tags} from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
@@ -9,6 +10,7 @@ const views = {
   "#announcements": "catalog",
   "#account": "account",
   "#my-claims": "account",
+  "#moderation": "moderation",
   "#help": "help",
 };
 let user = null;
@@ -23,6 +25,7 @@ let searchTimer;
 let toastTimer;
 let editId = null;
 let deleteId = null;
+let reportItemId = null;
 let registering = false;
 let afterLogin = null;
 
@@ -46,6 +49,7 @@ function showDialog(dialog) {
 }
 
 function renderSession() {
+  const admin = user?.role === "admin";
   $("sign-in").hidden = checkingSession || Boolean(user);
   $("sign-out").hidden = !user;
   $("account-loading").hidden = !checkingSession;
@@ -54,6 +58,14 @@ function renderSession() {
   $("account-name").textContent = user?.name ?? "";
   $("account-email").textContent = user?.email ?? "";
   $("account-avatar").textContent = Array.from(user?.name.trim() ?? "")[0]?.toLocaleUpperCase(language) ?? "";
+  $("moderation-link").hidden = !admin;
+  $("moderation-loading").hidden = !checkingSession;
+  $("moderation-locked").hidden = checkingSession || admin;
+  $("moderation-sign-in").hidden = Boolean(user);
+  $("moderation-content").hidden = !admin;
+  const accessMessage = $("moderation-access-message");
+  accessMessage.dataset.i18n = user ? "error.admin_required" : "moderationSignIn";
+  accessMessage.textContent = t(accessMessage.dataset.i18n);
 }
 
 function currentView() {
@@ -75,6 +87,8 @@ function renderRoute() {
   $("account").hidden = !inAccount;
   $("announcements").hidden = !showBoard;
   $("help").hidden = view !== "help";
+  $("moderation").hidden = view !== "moderation";
+  if (view !== "moderation" || user?.role !== "admin") clearModeration();
   document.querySelectorAll(".main-nav [data-view]").forEach((link) => markCurrent(link, link.dataset.view === view));
 
   if (showBoard) {
@@ -152,6 +166,7 @@ async function loadLatest() {
 function refreshListings() {
   if (!$("announcements").hidden) return loadBoard();
   if (currentView() === "home") return loadLatest();
+  if (currentView() === "moderation" && user?.role === "admin") return loadModeration();
 }
 
 async function loadBoard() {
@@ -256,7 +271,7 @@ async function submitAuth(event) {
     user = result.user;
     renderSession();
     $("auth-dialog").close();
-    if (currentView() === "account") renderRoute();
+    if (["account", "moderation"].includes(currentView())) renderRoute();
     toast(t("signedIn"));
     if (callback) await callback();
   } catch (error) {
@@ -275,8 +290,9 @@ function signOut(expired = false) {
   if ($("detail-dialog").open) $("detail-dialog").close();
   if ($("edit-dialog").open) $("edit-dialog").close();
   if ($("delete-dialog").open) $("delete-dialog").close();
+  if ($("report-dialog").open) $("report-dialog").close();
   if (board !== "catalog") $("card-grid").replaceChildren();
-  if (currentView() === "account") renderRoute();
+  if (["account", "moderation"].includes(currentView())) renderRoute();
   toast(t(expired ? "sessionExpired" : "signedOut"));
 }
 
@@ -357,6 +373,39 @@ async function deleteItem() {
   }
 }
 
+function openReport(item) {
+  if (!user) {
+    openAuth(() => openReport(item));
+    return;
+  }
+  reportItemId = item.id;
+  $("report-form").reset();
+  $("report-item-title").textContent = item.title;
+  formError($("report-error"));
+  showDialog($("report-dialog"));
+}
+
+async function submitReport(event) {
+  event.preventDefault();
+  const itemId = reportItemId;
+  const submit = $("report-submit");
+  const data = Object.fromEntries(new FormData(event.currentTarget));
+  submit.disabled = true;
+  formError($("report-error"));
+  try {
+    await api("/items/" + itemId + "/reports", {method: "POST", body: data});
+    if ($("report-dialog").open && reportItemId === itemId) {
+      $("report-dialog").close();
+      toast(t("reportSent"));
+      await openDetails(itemId);
+    }
+  } catch (error) {
+    if ($("report-dialog").open && reportItemId === itemId) formError($("report-error"), error.message);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
 async function openDetails(id) {
   const dialog = $("detail-dialog");
   const content = $("detail-content");
@@ -373,6 +422,7 @@ async function openDetails(id) {
       metadata(item, "detail-meta card-meta"),
       node("p", item.description, "detail-description"),
     );
+    content.append(button(t("reportListing"), "button button-neutral detail-report", () => openReport(item)));
     content.append(node("hr", undefined, "detail-divider"));
 
     if (item.author_id === user?.id) {
@@ -586,9 +636,13 @@ function setup() {
   $("auth-switch").addEventListener("click", () => setAuthMode(!registering));
   $("sign-in").addEventListener("click", () => openAuth());
   $("account-sign-in").addEventListener("click", () => openAuth());
+  $("moderation-sign-in").addEventListener("click", () => openAuth());
+  $("moderation-filter").addEventListener("change", loadModeration);
+  document.addEventListener("campus-report-reviewed", (event) => toast(event.detail));
   $("sign-out").addEventListener("click", () => signOut());
   $("auth-form").addEventListener("submit", submitAuth);
   $("edit-form").addEventListener("submit", submitItem);
+  $("report-form").addEventListener("submit", submitReport);
   $("delete-confirm").addEventListener("click", deleteItem);
   $("delete-cancel").addEventListener("click", () => openDetails(deleteId));
   window.addEventListener("campus-session-expired", () => signOut(true));
@@ -607,6 +661,6 @@ if (checkingSession) {
   }).finally(() => {
     checkingSession = false;
     renderSession();
-    if (currentView() === "account") renderRoute();
+    if (["account", "moderation"].includes(currentView())) renderRoute();
   });
 }

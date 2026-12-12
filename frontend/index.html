@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" data-i18n-content="catalogHint" content="Кампуста жоғалған және табылған заттар.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Campus Lost &amp; Found</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/campus-mark.svg">
+  <script>
+    try {
+      if (localStorage.getItem("campus.theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#announcements" data-i18n="skip">Хабарландыруларға өту</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#home" aria-label="Campus Lost & Found басты беті" data-i18n-aria="home">
+        <img class="brand-mark" src="/assets/campus-mark.svg" width="46" height="46" alt="">
+        <span class="brand-type"><span class="brand-campus">Campus</span><strong>Lost <span class="brand-amp">&amp;</span> Found</strong></span>
+      </a>
+      <nav class="main-nav" aria-label="Негізгі мәзір" data-i18n-aria="nav">
+        <a href="#home" data-view="home" aria-current="page" data-i18n="homeNav">Басты бет</a>
+        <a href="#announcements" data-view="catalog" data-i18n="catalog">Хабарландырулар</a>
+        <a href="#account" data-view="account" data-i18n="account">Жеке кабинет</a>
+        <a href="#help" data-view="help" data-i18n="faqNav">Сұрақтар</a>
+      </nav>
+      <div class="header-actions">
+        <div class="preferences">
+          <label class="language-control">
+            <span class="sr-only" data-i18n="language">Сайт тілі</span>
+            <select id="language-select">
+              <option value="kk" lang="kk">Қазақша</option>
+              <option value="ru" lang="ru">Русский</option>
+              <option value="en" lang="en">English</option>
+            </select>
+            <span data-icon="chevron"></span>
+          </label>
+          <button id="theme-toggle" class="icon-button theme-button" type="button" aria-label="Қараңғы режим" data-i18n-aria="theme" aria-pressed="false"><span data-icon="moon"></span></button>
+        </div>
+        <button id="sign-in" class="button button-quiet" type="button" data-i18n="signIn">Кіру</button>
+        <button id="sign-out" class="button button-quiet" type="button" data-i18n="signOut" hidden>Шығу</button>
+        <button class="button button-forest header-post" type="button" data-new><span data-icon="plus"></span><span data-i18n="publish">Жариялау</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell site-main" id="main-content">
+    <div id="home">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <p class="hero-kicker"><span data-icon="pin"></span><span data-i18n="campusBoard">Кампус ішіндегі іздеу тақтасы</span></p>
+          <h1 id="hero-title"><span data-i18n="heroLead">Жоғалған заттар</span><br><em data-i18n="heroAccent">иесін тапсын.</em></h1>
+          <p class="hero-description" data-i18n="heroDescription">Кампуста зат жоғалттыңыз ба немесе тауып алдыңыз ба? Іздеңіз, хабарландыру қалдырыңыз, затты иесіне қайтарыңыз.</p>
+          <div class="hero-actions">
+            <a class="button button-cream" href="#announcements"><span data-icon="search"></span><span data-i18n="searchItems">Зат іздеу</span></a>
+            <button class="button button-outline" type="button" data-new><span data-icon="plus"></span><span data-i18n="addListing">Хабарландыру қосу</span></button>
+          </div>
+        </div>
+        <div class="hero-photo" aria-hidden="true"></div>
+      </section>
+      <section class="latest" aria-labelledby="latest-title">
+        <div class="section-heading latest-heading">
+          <h2 id="latest-title" data-i18n="recentListings">Соңғы ашық хабарландырулар</h2>
+          <a class="button button-neutral" href="#announcements" data-i18n="allListings">Барлық хабарландырулар</a>
+        </div>
+        <div id="latest-status" class="state-box" role="status" aria-live="polite" hidden></div>
+        <div id="latest-grid" class="card-grid" aria-busy="true"></div>
+      </section>
+    </div>
+
+    <section id="account" class="account" aria-labelledby="account-title" hidden>
+      <h1 id="account-title" class="page-title" data-i18n="account">Жеке кабинет</h1>
+      <p id="account-loading" class="state-box" role="status" data-i18n="loading" hidden>Жүктелуде…</p>
+      <div id="account-guest" class="account-card" hidden>
+        <span class="account-avatar" data-icon="profile"></span>
+        <div class="account-identity">
+          <h2 data-i18n="signInTitle">Жүйеге кіру</h2>
+          <p data-i18n="accountGuest">Өз хабарландыруларыңыз бен өтініштеріңізді көру үшін жүйеге кіріңіз.</p>
+        </div>
+        <button id="account-sign-in" class="button button-forest" type="button" data-i18n="signIn">Кіру</button>
+      </div>
+      <div id="account-profile" hidden>
+        <div class="account-card">
+          <span id="account-avatar" class="account-avatar" aria-hidden="true"></span>
+          <div class="account-identity">
+            <p id="account-name" class="account-name"></p>
+            <p id="account-email"></p>
+          </div>
+          <button class="button button-forest" type="button" data-new><span data-icon="plus"></span><span data-i18n="addListing">Хабарландыру қосу</span></button>
+        </div>
+        <nav class="account-nav" aria-label="Жеке кабинет бөлімдері" data-i18n-aria="accountNav">
+          <a href="#account" data-account-board="mine"><span data-icon="list"></span><span data-i18n="mine">Менің жазбаларым</span></a>
+          <a href="#my-claims" data-account-board="claims"><span data-icon="message"></span><span data-i18n="claims">Өтініштерім</span></a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="announcements" class="catalog" aria-labelledby="board-title" tabindex="-1" hidden>
+      <div class="section-heading">
+        <div>
+          <h2 id="board-title">Хабарландырулар</h2>
+          <p id="board-description">Кампуста жоғалған және табылған заттар.</p>
+        </div>
+        <p class="results-count" id="result-count" aria-live="polite"></p>
+      </div>
+      <div id="catalog-controls">
+        <div class="filter-line">
+          <div class="segments" role="group" aria-label="Хабарландыру түрі" data-i18n-aria="type">
+            <button class="segment" type="button" data-kind="" aria-pressed="true" data-i18n="all">Барлығы</button>
+            <button class="segment" type="button" data-kind="found" aria-pressed="false" data-i18n="found">Табылған</button>
+            <button class="segment" type="button" data-kind="lost" aria-pressed="false" data-i18n="lost">Жоғалған</button>
+          </div>
+          <form id="filters" class="filters" role="search" aria-label="Хабарландыру іздеу" data-i18n-aria="filterSearch">
+            <label class="search-control"><span data-icon="search"></span><span class="sr-only" data-i18n="searchLabel">Затты іздеу</span>
+              <input type="search" id="filter-search" name="q" maxlength="100" placeholder="Затты іздеу…" data-i18n-placeholder="searchPlaceholder">
+            </label>
+            <label class="select-control"><span class="sr-only" data-i18n="category">Санат</span><select id="filter-category" name="category"><option value="" data-i18n="allCategories">Барлық санат</option></select><span data-icon="chevron"></span></label>
+            <label class="select-control"><span class="sr-only" data-i18n="location">Орын</span><select id="filter-location" name="location"><option value="" data-i18n="allLocations">Барлық орын</option></select><span data-icon="chevron"></span></label>
+          </form>
+        </div>
+      </div>
+      <div id="board-status" class="state-box" role="status" aria-live="polite" hidden></div>
+      <div id="card-grid" class="card-grid" aria-busy="true"></div>
+      <div id="pages" class="pagination" hidden>
+        <button type="button" id="previous" class="button button-neutral" data-i18n="previous">Алдыңғы</button>
+        <span id="page-number"></span>
+        <button type="button" id="next" class="button button-neutral" data-i18n="next">Келесі</button>
+      </div>
+    </section>
+
+    <section id="help" class="help" aria-labelledby="help-title" hidden>
+      <div>
+        <h2 id="help-title" data-i18n="faq">Жиі қойылатын сұрақтар</h2>
+        <p data-i18n="faqHint">Зат іздеу, хабарландыру жариялау және өтініштерді басқару туралы.</p>
+      </div>
+      <div id="questions" class="questions"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><span>Campus Lost &amp; Found</span><span>CSS 225 · Web Programming Fundamentals</span><a href="#help" data-i18n="faqNav">Сұрақтар</a></div>
+  </footer>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <div class="modal-head"><h2 id="auth-title">Жүйеге кіру</h2><button class="icon-button" type="button" data-close aria-label="Жабу" data-i18n-aria="close"><span data-icon="close"></span></button></div>
+    <p class="modal-hint" data-i18n="signInHint">Хабарландыру жариялау және өтініш жіберу үшін кіріңіз.</p>
+    <form id="auth-form">
+      <label id="name-field" hidden><span data-i18n="name">Аты-жөніңіз</span><input name="name" autocomplete="name" minlength="2" maxlength="80"></label>
+      <label><span data-i18n="email">Email</span><input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="student@example.edu"></label>
+      <label><span data-i18n="password">Құпиясөз</span><input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+      <p id="auth-error" class="form-error" role="alert" hidden></p>
+      <button id="auth-submit" class="button button-forest button-wide" type="submit">Кіру</button>
+    </form>
+    <p class="auth-alternative"><span id="auth-question">Аккаунтыңыз жоқ па?</span> <button id="auth-switch" class="text-button" type="button">Тіркелу</button></p>
+  </dialog>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <div class="modal-head"><h2 id="edit-title">Жаңа хабарландыру</h2><button class="icon-button" type="button" data-close aria-label="Жабу" data-i18n-aria="close"><span data-icon="close"></span></button></div>
+    <form id="edit-form">
+      <fieldset class="report-kind"><legend data-i18n="type">Хабарландыру түрі</legend>
+        <label><input type="radio" name="kind" value="found" required checked><span data-i18n="foundItem">Зат таптым</span></label>
+        <label><input type="radio" name="kind" value="lost" required><span data-i18n="lostItem">Зат жоғалттым</span></label>
+      </fieldset>
+      <label><span data-i18n="title">Заттың атауы</span><input name="title" required minlength="3" maxlength="100" placeholder="Мысалы, қара құлаққап" data-i18n-placeholder="titlePlaceholder"></label>
+      <div class="form-row">
+        <label><span data-i18n="category">Санат</span><select name="category" required><option value="" data-i18n="chooseCategory">Санат таңдаңыз</option></select></label>
+        <label><span data-i18n="eventLocation">Оқиға орны</span><select name="location" required><option value="" data-i18n="chooseLocation">Орын таңдаңыз</option></select></label>
+      </div>
+      <label><span data-i18n="eventDate">Оқиға күні</span><input type="date" name="event_date" required></label>
+      <label><span data-i18n="description">Сипаттамасы</span><textarea name="description" required rows="4" minlength="10" maxlength="1500" placeholder="Заттың түсін, жағдайын немесе оны қай жерде көргеніңізді жазыңыз." data-i18n-placeholder="descriptionPlaceholder"></textarea></label>
+      <p id="edit-error" class="form-error" role="alert" hidden></p>
+      <div class="modal-actions"><button class="button button-neutral" type="button" data-close data-i18n="cancel">Бас тарту</button><button id="edit-submit" class="button button-forest" type="submit">Жариялау</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="wide-dialog" aria-labelledby="detail-title">
+    <div class="modal-head"><h2 id="detail-title">Зат туралы</h2><button class="icon-button" type="button" data-close aria-label="Жабу" data-i18n-aria="close"><span data-icon="close"></span></button></div>
+    <div id="detail-content" aria-live="polite"></div>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <div class="modal-head"><h2 id="delete-title" data-i18n="deleteListing">Хабарландыруды өшіру</h2><button class="icon-button" type="button" data-close aria-label="Жабу" data-i18n-aria="close"><span data-icon="close"></span></button></div>
+    <p data-i18n="deleteWarning">Осы хабарландыру мен оған келген өтініштер өшіріледі.</p>
+    <p id="delete-error" class="form-error" role="alert" hidden></p>
+    <div class="modal-actions"><button id="delete-cancel" class="button button-neutral" type="button" data-i18n="cancel">Бас тарту</button><button id="delete-confirm" class="button button-danger" type="button" data-i18n="delete">Өшіру</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

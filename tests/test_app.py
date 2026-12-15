@@ -321,3 +321,14 @@ def test_dismissing_report_keeps_listing_visible_and_deleted_listing_keeps_histo
     assert pending[0]["id"] == pending_id and pending[0]["item_id"] is None
     assert client.patch(f"/api/admin/reports/{pending_id}", headers=admin, json={"decision": "hide"}).status_code == 409
     assert client.patch(f"/api/admin/reports/{pending_id}", headers=admin, json={"decision": "dismiss"}).status_code == 200
+
+
+
+def test_too_large_numbers_are_rejected(client):
+    author = account(client)
+    huge = 99999999999999
+    assert client.get(f"/api/items/{huge}").status_code == 422
+    assert client.get("/api/items", params={"skip": huge}).status_code == 422
+    response = client.post("/api/items", headers=author, json=item_data(dropoff_point_id=huge))
+    assert response.status_code == 422
+    assert client.get("/api/items/2147483647").status_code == 404

@@ -6,6 +6,9 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from app.domain import Category, ClaimDecision, ClaimStatus, ItemKind, ItemStatus, Location
 from app.domain import ReportDecision, ReportReason, ReportStatus, UserRole
 
+
+MAX_INT = 2_147_483_647
+DbId = Annotated[int, Field(gt=0, le=MAX_INT)]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=100)]
 Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=1500)]
@@ -99,7 +102,7 @@ class ItemInput(Input):
     category: Category
     location: Location
     event_date: date
-    dropoff_point_id: Annotated[int, Field(gt=0)] | None = None
+    dropoff_point_id: DbId | None = None
 
 
 class ItemView(BaseModel):

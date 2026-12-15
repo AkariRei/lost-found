@@ -905,7 +905,7 @@ Internal database errors and stack traces are not intentionally exposed to users
 
 ## 17. Automated Testing
 
-The project contains 14 automated backend test functions implemented using pytest and FastAPI TestClient.
+The project contains 15 automated backend test functions implemented using pytest and FastAPI TestClient.
 
 Tests use a separate PostgreSQL database configured through `TEST_DATABASE_URL`.
 
@@ -929,6 +929,7 @@ The testing configuration creates an isolated temporary database schema, applies
 | 12 | Administrator role enforcement |
 | 13 | Hiding reported announcements and preventing public access |
 | 14 | Report dismissal and moderation history preservation |
+| 15 | Rejection of IDs and offsets that exceed the PostgreSQL integer range |
 
 ### Running Tests
 

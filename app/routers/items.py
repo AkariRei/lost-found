@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query
 from app.database import DB
 from app.dependencies import CurrentUser, OptionalUser
 from app.domain import Category, ItemKind, ItemStatus, Location
-from app.schemas import ItemDetail, ItemInput, ItemPage, ItemView
+from app.schemas import MAX_INT, DbId, ItemDetail, ItemInput, ItemPage, ItemView
 from app.services import items
 from app.services.auth import unauthorized
 
@@ -22,7 +22,7 @@ def list_items(
     status: ItemStatus | None = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
     mine: bool = False,
-    skip: Annotated[int, Query(ge=0)] = 0,
+    skip: Annotated[int, Query(ge=0, le=MAX_INT)] = 0,
     limit: Annotated[int, Query(ge=1, le=60)] = 12,
 ):
     if mine and user is None:
@@ -36,7 +36,7 @@ def list_items(
 
 
 @router.get("/{item_id}", response_model=ItemDetail)
-def get_item(item_id: int, db: DB):
+def get_item(item_id: DbId, db: DB):
     return items.get(db, item_id, with_dropoff=True)
 
 
@@ -46,10 +46,10 @@ def create_item(data: ItemInput, db: DB, user: CurrentUser):
 
 
 @router.put("/{item_id}", response_model=ItemView)
-def edit_item(item_id: int, data: ItemInput, db: DB, user: CurrentUser):
+def edit_item(item_id: DbId, data: ItemInput, db: DB, user: CurrentUser):
     return items.edit(db, item_id, data, user)
 
 
 @router.delete("/{item_id}", status_code=204)
-def delete_item(item_id: int, db: DB, user: CurrentUser):
+def delete_item(item_id: DbId, db: DB, user: CurrentUser):
     items.remove(db, item_id, user)

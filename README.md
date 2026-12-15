@@ -1096,7 +1096,7 @@ The project defence demonstrates the complete application workflow using at leas
 3. Attempt to access an administrator endpoint as an ordinary user.
 4. Demonstrate automated backend tests.
 
-### Collaboration
+## 20. Collaboration
 
 Git is used for version control and collaborative development.
 
@@ -1104,30 +1104,20 @@ Individual contributions should be supported by meaningful commits, branches and
 
 Every team member is responsible for understanding the complete application workflow and explaining their own contribution during the project defence.
 
-## 20. AI-use Statement
+## 21. AI-use Statement
 
 AI tools were used to assist with the development and documentation of this project.
 
 OpenAI Codex provided substantial assistance with:
 
-- Initial project architecture.
-- HTML, CSS and JavaScript implementation.
-- FastAPI endpoints and backend services.
-- PostgreSQL database models.
-- SQLAlchemy implementation.
-- Alembic migrations.
 - Automated backend tests.
 - Project submission materials.
 
 ImageGen was used to generate the homepage hero illustration.
-
 ChatGPT assisted with preparing and updating the English README based on the existing repository contents.
 
-Team members are responsible for reviewing, understanding, testing and explaining the submitted code.
 
-Individual contributions and verification results are documented separately in the contribution table.
-
-## 21. Future Improvements
+## 22. Future Improvements
 
 Possible future extensions include:
 
@@ -1141,7 +1131,7 @@ Possible future extensions include:
 
 These features are proposed improvements and are not part of the current implementation.
 
-## 22. Documentation
+## 23. Documentation
 
 Additional project documentation:
 
@@ -1150,11 +1140,11 @@ Additional project documentation:
 - [Defence Presentation](output/pdf/campus-lost-and-found-defence.pdf)
 - [Interactive API Documentation](http://127.0.0.1:8000/docs)
 
-## 23. Acknowledgements
+## 24. Acknowledgements
 
 [Just Lost & Found](https://www.justlostandfound.com/) was used as a reference for the catalog and help-section structure.
 
-## 24. License
+## 25. License
 
 See the [LICENSE](LICENSE) file for licensing information.
 

@@ -332,3 +332,11 @@ def test_too_large_numbers_are_rejected(client):
     response = client.post("/api/items", headers=author, json=item_data(dropoff_point_id=huge))
     assert response.status_code == 422
     assert client.get("/api/items/2147483647").status_code == 404
+
+
+def test_null_characters_are_rejected(client):
+    author = account(client)
+    assert client.get("/api/items", params={"q": "a\0b"}).status_code == 422
+    response = client.post("/api/items", headers=author, json=item_data(title="ab\0cd"))
+    assert response.status_code == 422
+    assert response.json()["code"] == "invalid_field"   

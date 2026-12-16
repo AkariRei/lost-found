@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import DataError, OperationalError
 
 from app.database import DB
 from app.errors import ApiError
@@ -50,6 +50,12 @@ def database_unavailable(request: Request, exc: OperationalError):
         content={"detail": "Дерекқорға қосылу мүмкін болмады.", "code": "database_unavailable"},
     )
 
+@app.exception_handler(DataError)
+def invalid_data(request: Request, exc: DataError):
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Деректер жарамсыз.", "code": "invalid_field"},
+    )
 
 @app.get("/api/health", tags=["Health"])
 def health(db: DB):
